@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manejo de Residuos - COBAO</title>
+
+<style>
+
+/* ===== CSS VARIABLES ===== */
+:root {
+    --text: #333;
+    --success: #4caf50;
+    --danger: #f44336;
+    --warning: #ff9800;
+}
+
+/* ===== RESET ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* ===== HEADER ===== */
+header {
+    position: fixed;
+    width: 100%;
+    top: 0;
+    background: #f5f5f5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 40px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    z-index: 1000;
+}
+
+/* LOGO */
+.logo {
+    display: flex;
+    flex-direction: column;
+}
+
+.logo h1 {
+    font-size: 22px;
+    color: #006341;
+}
+
+.logo span {
+    font-size: 12px;
+    color: gray;
+}
+
+/* MENÚ */
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+    position: relative;
+    padding: 5px;
+}
+
+nav a:hover {
+    color: #006341;
+}
+
+/* LÍNEA ACTIVA */
+nav a.activo::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #e91e63;
+}
+
+/* ===== SECCIONES ===== */
+.seccion {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    padding-top: 100px;
+    text-align: center;
+    z-index: 100;
+}
+
+.seccion:target {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ESPACIO PARA IMAGEN */
+.imagen {
+    width: 300px;
+    height: 200px;
+    background: #ccc;
+    margin: 20px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ===== FONDO (ACTUAL: DEGRADADO) ===== */
+body {
+    background: linear-gradient(
+        135deg,
+        #006341,
+        #66bb6a,
+        #ffffff,
+        #d9d9d9
+    );
+}
+
+/* ===== OPCIONES DE FONDO (DESCOMENTA PARA USAR) ===== */
+
+/* SECCIONES */
+/*
+.s1 { background-color: #006341; }
+.s2 { background-color: #66bb6a; }
+.s3 { background-color: #ffffff; }
+.s4 { background-color: #d9d9d9; }
+.s5 { background-color: #006341; }
+.s6 { background-color: #66bb6a; }
+*/
+
+/* PATRÓN */
+/*
+body {
+    background-color: #ffffff;
+    background-image: 
+        radial-gradient(#66bb6a 10%, transparent 10%),
+        radial-gradient(#006341 10%, transparent 10%);
+    background-size: 50px 50px;
+    background-position: 0 0, 25px 25px;
+}
+*/
+
+/* ELEGANTE */
+/*
+body {
+    background: 
+        linear-gradient(rgba(0,99,65,0.7), rgba(102,187,106,0.5)),
+        linear-gradient(#ffffff, #d9d9d9);
+}
+*/
+
+/* ===== ESTILOS DEL JUEGO DE RESIDUOS ===== */
+.game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 20px;
+}
+
+.game-header {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 20px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.game-header div {
+    text-align: center;
+}
+
+.item-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin: 30px 0;
+}
+
+#itemIcon {
+    font-size: 100px;
+}
+
+#itemName {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--text);
+}
+
+.bins-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 30px 0;
+    max-width: 500px;
+}
+
+.bin-button {
+    padding: 20px;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: white;
+}
+
+.bin-button[data-bin="orgánico"] {
+    background-color: #8b4513;
+}
+
+.bin-button[data-bin="reciclable"] {
+    background-color: #1976d2;
+}
+
+.bin-button[data-bin="peligroso"] {
+    background-color: #d32f2f;
+}
+
+.bin-button[data-bin="inorgánico"] {
+    background-color: #616161;
+}
+
+.bin-button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+#feedback {
+    font-size: 18px;
+    margin: 20px;
+    min-height: 30px;
+    max-width: 500px;
+}
+
+#restartButton {
+    padding: 12px 30px;
+    font-size: 16px;
+    background-color: #006341;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+#restartButton:hover {
+    background-color: #004d2f;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+    <div class="logo">
+        <h1>COBAO</h1>
+        <span>Manejo de residuos sólidos</span>
+    </div>
+
+    <nav>
+        <a href="#p1" class="activo">Inicio</a>
+        <a href="#p2">Pestaña 2</a>
+        <a href="#p3">Pestaña 3</a>
+        <a href="#p4">Pestaña 4</a>
+        <a href="#p5">Pestaña 5</a>
+        <a href="#p6">Pestaña 6</a>
+    </nav>
+</header>
+
+<!-- ===== SECCIONES ===== -->
+<section id="p1" class="seccion s1">
+    <h1>¿Qué son los Residuos Solidos?</h1>
+    <div class="imagen">"https://responsabilidadsocial.net/wp-content/uploads/2022/01/Basura-que-es-definicion-clasificacion-manejo-y-ejemplos.webphttps://responsabilidadsocial.net/wp-content/uploads/2022/01/Basura-que-es-definicion-clasificacion-manejo-y-ejemplos.webp"</div>
+</section>
+
+<section id="p2" class="seccion s2">
+    <h2>Pestaña 2</h2>
+    <div class="imagen">Imagen</div>
+</section>
+
+<section id="p3" class="seccion s3">
+    <h2>Pestaña 3</h2>
+    <div class="imagen">Imagen</div>
+</section>
+
+<section id="p4" class="seccion s4">
+    <h2>Pestaña 4</h2>
+    <div class="imagen">Imagen</div>
+</section>
+
+<section id="p5" class="seccion s5">
+    <h2>Pestaña 5</h2>
+    <div class="imagen">Imagen</div>
+</section>
+
+<section id="p6" class="seccion s6">
+    <div class="game-container">
+        <h2>Juego: Clasificación de Residuos</h2>
+        
+        <div class="game-header">
+            <div>Puntuación: <span id="score">0</span></div>
+            <div>Restantes: <span id="remaining">0</span></div>
+            <div id="timer">Tiempo: 60s</div>
+        </div>
+
+        <div class="item-display">
+            <div id="itemIcon">♻️</div>
+            <div id="itemName">Cargando...</div>
+        </div>
+
+        <div id="feedback">Selecciona el contenedor correcto para el desecho mostrado.</div>
+
+        <div class="bins-container">
+            <button class="bin-button" data-bin="orgánico">🌱 Orgánico</button>
+            <button class="bin-button" data-bin="reciclable">♻️ Reciclable</button>
+            <button class="bin-button" data-bin="peligroso">⚠️ Peligroso</button>
+            <button class="bin-button" data-bin="inorgánico">🗑️ Inorgánico</button>
+        </div>
+
+        <button id="restartButton">Reiniciar Juego</button>
+    </div>
+</section>
+
+<script>
+// ===== JUEGO DE CLASIFICACIÓN DE RESIDUOS =====
+const items = [
+  { name: 'Banana', bin: 'orgánico', icon: '🍌' },
+  { name: 'Botella de plástico', bin: 'reciclable', icon: '🥤' },
+  { name: 'Batería', bin: 'peligroso', icon: '🔋' },
+  { name: 'Cáscara de huevo', bin: 'orgánico', icon: '🥚' },
+  { name: 'Lata de aluminio', bin: 'reciclable', icon: '🥫' },
+  { name: 'Bombilla quemada', bin: 'peligroso', icon: '💡' },
+  { name: 'Papel usado', bin: 'reciclable', icon: '📄' },
+  { name: 'Cáscara de naranja', bin: 'orgánico', icon: '🍊' },
+  { name: 'Residuo médico', bin: 'peligroso', icon: '🩺' },
+  { name: 'Vaso desechable', bin: 'inorgánico', icon: '🥤' },
+  { name: 'Manzana podrida', bin: 'orgánico', icon: '🍎' },
+  { name: 'Periódico', bin: 'reciclable', icon: '📰' },
+  { name: 'Aceite usado', bin: 'peligroso', icon: '🛢️' },
+  { name: 'Hueso de pollo', bin: 'orgánico', icon: '🍗' },
+  { name: 'Caja de cartón', bin: 'reciclable', icon: '📦' }
+];
+
+const scoreEl = document.getElementById('score');
+const remainingEl = document.getElementById('remaining');
+const feedbackEl = document.getElementById('feedback');
+const itemIconEl = document.getElementById('itemIcon');
+const itemNameEl = document.getElementById('itemName');
+const buttons = document.querySelectorAll('.bin-button');
+const restartButton = document.getElementById('restartButton');
+
+let currentItems = [];
+let currentIndex = 0;
+let score = 0;
+let timeLeft = 60;
+let timerInterval;
+
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function startGame() {
+  currentItems = shuffle([...items]);
+  currentIndex = 0;
+  score = 0;
+  timeLeft = 60;
+  scoreEl.textContent = score;
+  remainingEl.textContent = currentItems.length;
+  feedbackEl.textContent = 'Selecciona el contenedor correcto para el desecho mostrado.';
+  feedbackEl.style.color = 'var(--text)';
+  clearInterval(timerInterval);
+  timerInterval = setInterval(updateTimer, 1000);
+  loadItem();
+}
+
+function updateTimer() {
+  timeLeft--;
+  document.getElementById('timer').textContent = `Tiempo: ${timeLeft}s`;
+  if (timeLeft <= 0) {
+    endGame();
+  }
+}
+
+function endGame() {
+  clearInterval(timerInterval);
+  feedbackEl.textContent = `¡Tiempo agotado! Puntos finales: ${score}. Pulsa Reiniciar para volver a jugar.`;
+  feedbackEl.style.color = 'var(--danger)';
+  itemIconEl.textContent = '⏰';
+  itemNameEl.textContent = '';
+}
+
+function loadItem() {
+  const item = currentItems[currentIndex];
+
+  if (!item) {
+    clearInterval(timerInterval);
+    feedbackEl.textContent = `¡Juego terminado! Puntos finales: ${score}. Pulsa Reiniciar para volver a jugar.`;
+    feedbackEl.style.color = 'var(--success)';
+    itemIconEl.textContent = '🏆';
+    itemNameEl.textContent = '';
+    return;
+  }
+
+  itemIconEl.textContent = item.icon;
+  itemNameEl.textContent = item.name;
+  remainingEl.textContent = currentItems.length - currentIndex;
+}
+
+function selectBin(bin) {
+  const item = currentItems[currentIndex];
+  if (!item) return;
+
+  const isCorrect = bin === item.bin;
+  if (isCorrect) {
+    score += 10;
+    feedbackEl.textContent = `¡Correcto! ${item.name} va en ${item.bin}.`;
+    feedbackEl.style.color = 'var(--success)';
+  } else {
+    score -= 5;
+    feedbackEl.textContent = `Incorrecto. ${item.name} debería ir en ${item.bin}.`;
+    feedbackEl.style.color = 'var(--danger)';
+  }
+
+  scoreEl.textContent = score;
+  currentIndex += 1;
+  setTimeout(loadItem, 800);
+}
+
+buttons.forEach((button) => {
+  button.addEventListener('click', () => selectBin(button.dataset.bin));
+});
+
+restartButton.addEventListener('click', startGame);
+
+startGame();
+</script>
+
+<script>
+// ===== NAVEGACIÓN DE PESTAÑAS =====
+function updateActiveTab() {
+    const hash = window.location.hash || '#p1';
+    const navLinks = document.querySelectorAll('nav a');
+    
+    navLinks.forEach(link => {
+        link.classList.remove('activo');
+        if (link.getAttribute('href') === hash) {
+            link.classList.add('activo');
+        }
+    });
+}
+
+// Actualizar pestaña activa cuando cambia el hash
+window.addEventListener('hashchange', updateActiveTab);
+
+// Actualizar al cargar la página
+window.addEventListener('load', () => {
+    if (!window.location.hash) {
+        window.location.hash = '#p1';
+    }
+    updateActiveTab();
+});
+
+// Inicializar menú al hacer clic
+document.querySelectorAll('nav a').forEach(link => {
+    link.addEventListener('click', (e) => {
+        const hash = link.getAttribute('href');
+        window.location.hash = hash;
+        updateActiveTab();
+    });
+});
+</script>
+
+</body>
+</html>
